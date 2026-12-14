@@ -173,19 +173,8 @@ prumo-backend/
 └── vercel.json
 ```
 
-## Contribuição
-
-Contribuições e sugestões de melhoria são bem-vindas. Para colaborar:
-
-1. Crie uma cópia (fork) do repositório.
-2. Crie uma branch para sua alteração.
-3. Faça as modificações e execute os testes.
-4. Envie um Pull Request descrevendo o que foi alterado.
-
-Mantenha os padrões de organização do projeto e nunca inclua credenciais, tokens ou arquivos de ambiente nos commits.
-
 ## Autores
 
-- **Equipe de desenvolvimento do Prumo** — projeto acadêmico.
-
-> Antes da entrega final, substitua esta identificação pelos nomes completos dos integrantes responsáveis pelo projeto.
+- Símon Asafe
+- Geovanna Lopes
+- Gabriel Dias

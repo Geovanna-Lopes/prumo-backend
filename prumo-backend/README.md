@@ -175,6 +175,6 @@ prumo-backend/
 
 ## AUTORES/ALUNOS
 
-- Símon Asafe
-- Geovanna Lopes
-- Gabriel Dias
+- Símon Asafe de Lima Moreira dos Santos
+- Geovanna Lopes da Silva
+- Gabriel Dias dos Santos 

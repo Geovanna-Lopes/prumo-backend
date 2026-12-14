@@ -173,7 +173,7 @@ prumo-backend/
 └── vercel.json
 ```
 
-## Autores
+## AUTORES/ALUNOS
 
 - Símon Asafe
 - Geovanna Lopes

@@ -1,110 +1,191 @@
-# Prumo API — Parte 01
+# Prumo — API (Backend)
 
-API REST do marketplace Prumo, desenvolvida com **Node.js 22, Express, Sequelize e PostgreSQL (Neon)**. Preparada para publicação independente na Vercel.
+## Descrição
+
+O **Prumo** é um marketplace de serviços que aproxima pessoas que precisam de um serviço de profissionais que podem realizá-lo. Este repositório contém a API REST responsável pelas regras de negócio, autenticação, gerenciamento dos dados e comunicação com o banco de dados PostgreSQL.
+
+A API foi desenvolvida como parte de um projeto acadêmico integrado e é consumida pela aplicação web progressiva (PWA) disponível no repositório [prumo-frontend](https://github.com/Geovanna-Lopes/prumo-frontend).
+
+## Funcionalidades
+
+- Cadastro, consulta, atualização e exclusão de usuários.
+- Autenticação com e-mail e senha, utilizando tokens JWT.
+- Cadastro, consulta, atualização de status e exclusão de publicações.
+- Criação e gerenciamento de conversas e mensagens.
+- Envio e gerenciamento de propostas.
+- Criação e acompanhamento de contratos.
+- Registro e atualização de pagamentos.
+- Cadastro e consulta de avaliações.
+- Consulta e atualização de notificações.
+- Validação de dados e relacionamentos entre as entidades.
+- Verificação da disponibilidade da API e da conexão com o banco de dados pela rota de saúde.
+
+## Tecnologias utilizadas
+
+- **Node.js 22** — ambiente de execução.
+- **Express 4** — construção das rotas e da API HTTP.
+- **Sequelize 6** — mapeamento objeto-relacional (ORM).
+- **PostgreSQL** — banco de dados relacional.
+- **Neon** — hospedagem do banco PostgreSQL.
+- **JSON Web Token (JWT)** — autenticação.
+- **bcryptjs** — hash de senhas.
+- **Helmet, CORS e express-rate-limit** — medidas complementares de segurança e controle de requisições.
+- **Vercel** — hospedagem da API.
 
 ## Entidades e relacionamentos
 
-O banco possui nove entidades relacionadas:
+O banco de dados contempla nove entidades:
 
-- `usuario` 1:N `publicacao`
-- `publicacao` 1:N `conversa` e `publicacao` 1:N `proposta`
-- `conversa` 1:N `mensagem`
-- `proposta` 1:1 `contrato`
-- `contrato` 1:N `pagamento` e `contrato` 1:N `avaliacao`
-- `usuario` 1:N `notificacao`
+- **Usuário:** dados e credenciais dos participantes.
+- **Publicação:** serviços anunciados pelos usuários.
+- **Conversa:** comunicação entre publicador e interessado.
+- **Mensagem:** mensagens vinculadas a uma conversa.
+- **Proposta:** ofertas relacionadas a uma publicação.
+- **Contrato:** formalização de uma proposta aceita.
+- **Pagamento:** informações de pagamento vinculadas a um contrato.
+- **Avaliação:** avaliação de um participante por outro após a contratação.
+- **Notificação:** avisos destinados aos usuários.
 
-As chaves estrangeiras, restrições e índices estão em `sql/schema.sql`. O projeto não executa sincronização destrutiva automática na inicialização.
+As entidades são relacionadas por chaves estrangeiras e possuem restrições de integridade. O esquema SQL está disponível em `sql/schema.sql`.
 
-## Requisitos
+## Pré-requisitos e instalação
 
-- Node.js 22.x
-- npm
-- Banco PostgreSQL no Neon
+### Pré-requisitos
 
-## Executar localmente (Windows PowerShell)
+- Node.js 22.x.
+- npm.
+- Git.
+- Uma instância PostgreSQL acessível (o projeto utiliza Neon).
+- Um cliente para testar requisições HTTP, como Postman ou Insomnia (opcional).
 
-1. Abra o terminal dentro desta pasta.
+### Instalação
+
+1. Clone o repositório e entre na pasta do backend:
+
+   ```bash
+   git clone https://github.com/Geovanna-Lopes/prumo-backend.git
+   cd prumo-backend/prumo-backend
+   ```
+
 2. Instale as dependências:
 
-   ```powershell
+   ```bash
    npm ci
    ```
 
-3. Crie o arquivo de ambiente:
+3. Crie um arquivo `.env` a partir do modelo:
 
+   **Windows PowerShell**
    ```powershell
    Copy-Item .env.example .env
    ```
 
-4. No painel do Neon, copie a **connection string pooled** do banco e substitua o valor de `DATABASE_URL` no `.env`. Mantenha `sslmode=require`.
-5. Gere um segredo JWT aleatório com pelo menos 32 caracteres e coloque em `JWT_SECRET`.
-6. Execute a criação/atualização idempotente das tabelas:
+   **Linux/macOS**
+   ```bash
+   cp .env.example .env
+   ```
 
-   ```powershell
+4. Configure no arquivo `.env` as variáveis necessárias:
+
+   | Variável | Descrição |
+   |---|---|
+   | `DATABASE_URL` | String de conexão do PostgreSQL/Neon. |
+   | `JWT_SECRET` | Chave secreta usada para assinar os tokens JWT. |
+   | `JWT_EXPIRES_IN` | Tempo de validade dos tokens (padrão do projeto: `7d`). |
+   | `CORS_ORIGIN` | Origem ou origens autorizadas a acessar a API. |
+   | `NODE_ENV` | Ambiente de execução, como `development` ou `production`. |
+   | `PORT` | Porta local da API (padrão: `3000`). |
+   | `DB_LOGGING` | Habilita ou desabilita logs SQL. |
+
+   Os valores reais de conexão e os segredos devem ser mantidos em variáveis de ambiente. **Não publique o arquivo `.env` nem compartilhe o `JWT_SECRET`.**
+
+5. Crie ou atualize as tabelas do banco:
+
+   ```bash
    npm run db:sync
    ```
 
-7. Inicie a API:
+## Uso
 
-   ```powershell
-   npm run dev
-   ```
+Para iniciar o servidor em modo de desenvolvimento:
 
-A API local ficará em `http://localhost:3000`. Verifique `http://localhost:3000/health`.
-
-## Variáveis de ambiente
-
-| Variável | Obrigatória | Uso |
-|---|---:|---|
-| `DATABASE_URL` | Sim | Connection string pooled do Neon |
-| `JWT_SECRET` | Sim | Segredo de assinatura dos tokens (mínimo 24 caracteres) |
-| `JWT_EXPIRES_IN` | Não | Validade do token; padrão `7d` |
-| `CORS_ORIGIN` | Sim em produção | URL completa do frontend; múltiplas origens separadas por vírgula |
-| `NODE_ENV` | Recomendada | `production` na Vercel |
-| `PORT` | Não | Porta local; padrão `3000` |
-| `DB_LOGGING` | Não | `true` para habilitar logs SQL |
-
-**Nunca envie o arquivo `.env` ao GitHub.** O `.gitignore` já o exclui.
-
-## Publicação na Vercel
-
-1. Crie um repositório GitHub vazio chamado `prumo-backend`.
-2. Envie o conteúdo desta pasta para a raiz do repositório (não envie `node_modules` nem `.env`).
-3. Na Vercel, selecione **Add New → Project** e importe `prumo-backend`.
-4. Use Framework Preset **Other** e Root Directory `./`.
-5. Em **Settings → Environment Variables**, cadastre:
-   - `DATABASE_URL`: connection string pooled do Neon.
-   - `JWT_SECRET`: segredo forte, diferente de qualquer senha pessoal.
-   - `JWT_EXPIRES_IN`: `7d`.
-   - `CORS_ORIGIN`: URL de produção do frontend (por exemplo, `https://prumo-app.vercel.app`; substitua pela URL que a Vercel realmente atribuir).
-   - `NODE_ENV`: `production`.
-6. Faça o deploy e teste `https://SUA-URL-DA-API/health`. A resposta esperada inclui `"status":"ok"` e `"database":"connected"`.
-
-O arquivo `vercel.json` encaminha as requisições para `api/index.mjs`, que exporta o Express como função serverless.
-
-## Autenticação
-
-`POST /api/v1/auth/login` recebe `{ "email": "...", "senha": "..." }` e retorna `{ "token", "usuario" }`. Nas rotas protegidas, envie `Authorization: Bearer SEU_TOKEN`.
-
-## Rotas principais
-
-- Públicas: `POST /usuarios`, `POST /auth/login`, `GET /usuarios/:usuario_id`, `GET /usuarios/:usuario_id/avaliacoes`, `GET /publicacoes`, `GET /publicacoes/:publicacao_id`.
-- Usuário: `PATCH /usuarios/:usuario_id`, `DELETE /usuarios/:usuario_id`.
-- Publicações: `POST /publicacoes`, `GET /publicacoes/minhas`, `PATCH /publicacoes/:publicacao_id`, `PATCH /publicacoes/:publicacao_id/status`, `DELETE /publicacoes/:publicacao_id`.
-- Conversas e mensagens: `POST /publicacoes/:publicacao_id/conversas`, `GET /conversas`, `GET /conversas/:conversa_id`, `GET/POST /conversas/:conversa_id/mensagens`.
-- Propostas: `GET/POST /publicacoes/:publicacao_id/propostas`, `PATCH /propostas/:id/status`, `POST /propostas/:id/aceitar`.
-- Contratos: `GET /contratos`, `GET /contratos/:contrato_id`, `PATCH /contratos/:contrato_id/status`.
-- Pagamentos: `GET/POST /contratos/:contrato_id/pagamentos`, `PATCH /pagamentos/:pagamento_id/status`.
-- Avaliações: `POST /contratos/:contrato_id/avaliacoes`.
-- Notificações: `GET /notificacoes`, `PATCH /notificacoes/:notificacao_id/lida`.
-
-Erros são retornados em JSON no formato `{ "erro": "CODIGO", "mensagem": "descrição" }`.
-
-## Verificações
-
-```powershell
-npm run check
-npm test
+```bash
+npm run dev
 ```
 
-A rota `/health` testa também a conexão com o PostgreSQL. O teste local das rotas que dependem de dados requer um banco Neon configurado.
+Para iniciar em modo normal:
+
+```bash
+npm start
+```
+
+Por padrão, a API fica disponível em:
+
+```
+http://localhost:3000
+```
+
+A rota `/health` permite verificar o estado da aplicação e a conexão com o banco:
+
+```
+GET http://localhost:3000/health
+```
+
+As rotas da API são organizadas sob o prefixo `/api/v1`. Entre os principais grupos estão autenticação, usuários, publicações, conversas, mensagens, propostas, contratos, pagamentos, avaliações e notificações.
+
+### Autenticação
+
+O login é realizado por meio da rota `POST /api/v1/auth/login`, com e-mail e senha. Após a autenticação, a API retorna um token JWT. Nas rotas protegidas, o cliente deve enviar o token no cabeçalho:
+
+```
+Authorization: Bearer SEU_TOKEN
+```
+
+### Testes e verificação
+
+Execute os testes automatizados e a verificação de sintaxe com:
+
+```bash
+npm test
+npm run check
+```
+
+Algumas operações dependem de um banco de dados configurado e acessível.
+
+## Estrutura do projeto
+
+```
+prumo-backend/
+├── api/              # Entrada da aplicação na Vercel
+├── src/
+│   ├── config/       # Configurações
+│   ├── controllers/  # Controladores das requisições
+│   ├── middlewares/  # Middlewares
+│   ├── models/       # Modelos Sequelize
+│   ├── routes/       # Rotas da API
+│   ├── scripts/      # Scripts de banco de dados
+│   ├── services/     # Regras e serviços
+│   └── utils/        # Funções auxiliares
+├── sql/              # Esquema SQL
+├── tests/            # Testes automatizados
+├── .env.example      # Modelo de variáveis de ambiente
+├── package.json
+└── vercel.json
+```
+
+## Contribuição
+
+Contribuições e sugestões de melhoria são bem-vindas. Para colaborar:
+
+1. Crie uma cópia (fork) do repositório.
+2. Crie uma branch para sua alteração.
+3. Faça as modificações e execute os testes.
+4. Envie um Pull Request descrevendo o que foi alterado.
+
+Mantenha os padrões de organização do projeto e nunca inclua credenciais, tokens ou arquivos de ambiente nos commits.
+
+## Autores
+
+- **Equipe de desenvolvimento do Prumo** — projeto acadêmico.
+
+> Antes da entrega final, substitua esta identificação pelos nomes completos dos integrantes responsáveis pelo projeto.
